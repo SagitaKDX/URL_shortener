@@ -1,0 +1,105 @@
+@model shortenerURL_vibing.Models.UrlModel
+
+@{
+    ViewData["Title"] = "Delete URL";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Delete URL
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Warning!
+                        </h6>
+                        <p class="mb-0">Are you sure you want to delete this URL? This action cannot be undone.</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">Original URL:</dt>
+                                <dd class="col-sm-8">
+                                    <div class="text-truncate" style="max-width: 200px;" title="@Model.OriginalUrl">
+                                        @Model.OriginalUrl
+                                    </div>
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">Shortened URL:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-secondary">@Model.ShortenedUrl</span>
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">Custom Alias:</dt>
+                                <dd class="col-sm-8">
+                                    @if (!string.IsNullOrEmpty(Model.CustomAlias))
+                                    {
+                                        <span class="badge bg-info">@Model.CustomAlias</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">None</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">Created Date:</dt>
+                                <dd class="col-sm-8">@Model.CreatedDate.ToString("MMM dd, yyyy HH:mm")</dd>
+
+                                <dt class="col-sm-4 fw-bold">Click Count:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-success">@Model.ClickCount</span>
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">Status:</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactive</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>What happens when you delete?
+                        </h6>
+                        <ul class="mb-0">
+                            <li>The shortened URL will no longer work</li>
+                            <li>All click statistics will be permanently lost</li>
+                            <li>Anyone with the old link will get a 404 error</li>
+                            <li>This action cannot be undone</li>
+                        </ul>
+                    </div>
+
+                    <form asp-action="Delete" method="post" class="mt-4">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>Delete Permanently
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

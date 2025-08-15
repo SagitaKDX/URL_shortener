@@ -1,0 +1,184 @@
+@model shortenerURL_vibing.Models.UrlModel
+
+@{
+    ViewData["Title"] = "URL Details";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-link me-2"></i>URL Details
+                        </h4>
+                        <div class="btn-group" role="group">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">Original URL:</dt>
+                                <dd class="col-sm-8">
+                                    <div class="mb-2">
+                                        <a href="@Model.OriginalUrl" target="_blank" class="text-break">
+                                            @Model.OriginalUrl
+                                        </a>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard('@Model.OriginalUrl')">
+                                        <i class="fas fa-copy me-1"></i>Copy
+                                    </button>
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">Shortened URL:</dt>
+                                <dd class="col-sm-8">
+                                    <div class="mb-2">
+                                        <span class="badge bg-secondary fs-6">@Model.ShortenedUrl</span>
+                                    </div>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control" value="@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })" readonly />
+                                        <button class="btn btn-outline-secondary" onclick="copyToClipboard('@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })')">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">Custom Alias:</dt>
+                                <dd class="col-sm-8">
+                                    @if (!string.IsNullOrEmpty(Model.CustomAlias))
+                                    {
+                                        <span class="badge bg-info fs-6">@Model.CustomAlias</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">None</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">Created Date:</dt>
+                                <dd class="col-sm-8">
+                                    <i class="fas fa-calendar text-muted me-1"></i>
+                                    @Model.CreatedDate.ToString("MMM dd, yyyy")
+                                    <br />
+                                    <small class="text-muted">@Model.CreatedDate.ToString("HH:mm:ss")</small>
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">Click Count:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-success fs-6">@Model.ClickCount</span>
+                                    @if (Model.ClickCount > 0)
+                                    {
+                                        <br />
+                                        <small class="text-muted">Last clicked: @Model.CreatedDate.ToString("MMM dd, yyyy")</small>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">Status:</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge bg-success fs-6">Active</span>
+                                        <br />
+                                        <small class="text-muted">URL is working and redirecting users</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger fs-6">Inactive</span>
+                                        <br />
+                                        <small class="text-muted">URL is disabled and not redirecting</small>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-share-alt me-2"></i>Share This URL
+                                    </h6>
+                                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                        <button class="btn btn-primary" onclick="shareUrl()">
+                                            <i class="fas fa-share me-1"></i>Share
+                                        </button>
+                                        <button class="btn btn-success" onclick="testUrl()">
+                                            <i class="fas fa-external-link-alt me-1"></i>Test URL
+                                        </button>
+                                        <a href="@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })" target="_blank" class="btn btn-info">
+                                            <i class="fas fa-external-link-alt me-1"></i>Open in New Tab
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                // Show success message
+                const button = event.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i>';
+                button.classList.remove('btn-outline-primary', 'btn-outline-secondary');
+                button.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('btn-success');
+                    if (originalText.includes('Copy')) {
+                        button.classList.add('btn-outline-primary');
+                    } else {
+                        button.classList.add('btn-outline-secondary');
+                    }
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+            });
+        }
+
+        function shareUrl() {
+            const url = '@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })';
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Shortened URL',
+                    text: 'Check out this shortened URL',
+                    url: url
+                });
+            } else {
+                copyToClipboard(url);
+            }
+        }
+
+        function testUrl() {
+            const url = '@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })';
+            window.open(url, '_blank');
+        }
+    </script>
+}
