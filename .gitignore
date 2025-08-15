@@ -1,12 +1,25 @@
+# Build artifacts
 bin/
 obj/
+.vs/
+
+# IDE settings
 .vscode/
 .idea/
+
+# Environment files
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
-.cache
+
+# Caches
+.cache/
+
+# Client-side libraries (LibMan or npm restore)
 wwwroot/lib/
-.vs/
+
+# User-specific files
+*.user
+*.suo
