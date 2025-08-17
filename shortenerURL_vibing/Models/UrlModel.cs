@@ -1,7 +1,14 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace shortenerURL_vibing.Models
 {
+    /*
+     * UrlModel represents shortened URLs in the system
+     * Contains URL information, analytics, and user association
+     * Links to User model to track URL ownership
+     * Supports custom aliases and click tracking
+     */
     public class UrlModel
     {
         public int Id { get; set; }
@@ -25,5 +32,13 @@ namespace shortenerURL_vibing.Models
 
         [Display(Name = "Is Active")]
         public bool IsActive { get; set; } = true;
+
+        // Foreign key to User (nullable for anonymous URLs)
+        [Display(Name = "Created By User")]
+        public Guid? UserId { get; set; }
+
+        // Navigation property to User
+        [ForeignKey("UserId")]
+        public virtual User? User { get; set; }
     }
 }

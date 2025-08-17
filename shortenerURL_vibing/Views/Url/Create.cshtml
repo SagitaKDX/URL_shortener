@@ -29,18 +29,6 @@
                             <div class="form-text">Enter the full URL you want to shorten (including http:// or https://)</div>
                         </div>
 
-                        <div class="mb-3">
-                            <label asp-for="CustomAlias" class="form-label fw-bold">Custom Alias (Optional)</label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="fas fa-tag"></i>
-                                </span>
-                                <input asp-for="CustomAlias" class="form-control" placeholder="my-custom-link" />
-                            </div>
-                            <span asp-validation-for="CustomAlias" class="text-danger"></span>
-                            <div class="form-text">Leave empty to generate a random 6-character code</div>
-                        </div>
-
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                             <a asp-action="Index" class="btn btn-secondary me-md-2">
                                 <i class="fas fa-arrow-left me-1"></i>Back to List

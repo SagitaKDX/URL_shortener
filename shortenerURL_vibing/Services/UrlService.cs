@@ -23,6 +23,14 @@ namespace shortenerURL_vibing.Services
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<UrlModel>> GetRegisteredUsersUrlsAsync()
+        {
+            return await _context.Urls
+                .Where(u => u.IsActive && u.UserId != null)
+                .OrderByDescending(u => u.CreatedDate)
+                .ToListAsync();
+        }
+
         public async Task<UrlModel?> GetUrlByIdAsync(int id)
         {
             return await _context.Urls.FindAsync(id);

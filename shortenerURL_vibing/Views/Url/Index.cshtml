@@ -51,7 +51,6 @@
                                     <tr>
                                         <th>Original URL</th>
                                         <th>Shortened URL</th>
-                                        <th>Custom Alias</th>
                                         <th>Created Date</th>
                                         <th>Clicks</th>
                                         <th>Status</th>
@@ -70,20 +69,10 @@
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     <span class="badge bg-secondary me-2">@item.ShortenedUrl</span>
-                                                    <button class="btn btn-sm btn-outline-secondary" onclick="copyToClipboard('@Url.Action("RedirectToUrl", "Url", new { shortCode = item.ShortenedUrl })')">
+                                                    <button class="btn btn-sm btn-outline-secondary" onclick="copyToClipboard('@(Context.Request.Scheme)://@(Context.Request.Host)/@item.ShortenedUrl')">
                                                         <i class="fas fa-copy"></i>
                                                     </button>
                                                 </div>
-                                            </td>
-                                            <td>
-                                                @if (!string.IsNullOrEmpty(item.CustomAlias))
-                                                {
-                                                    <span class="badge bg-info">@item.CustomAlias</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="text-muted">-</span>
-                                                }
                                             </td>
                                             <td>@item.CreatedDate.ToString("MMM dd, yyyy")</td>
                                             <td>

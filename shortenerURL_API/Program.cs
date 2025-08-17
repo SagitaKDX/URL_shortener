@@ -14,6 +14,15 @@ builder.Services.AddDbContext<UrlDbContext>(options =>
 // Add URL Service
 builder.Services.AddScoped<IUrlService, UrlService>();
 
+// Add User Service
+builder.Services.AddScoped<IUserService, UserService>();
+
+// Add Email Service
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+// Add Background Services
+builder.Services.AddHostedService<TokenCleanupService>();
+
 // Add Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

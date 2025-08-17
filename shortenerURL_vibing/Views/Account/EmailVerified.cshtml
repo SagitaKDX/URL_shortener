@@ -1,0 +1,197 @@
+@{
+    ViewData["Title"] = "Email Verified Successfully";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-success text-white text-center py-4">
+                <div class="mb-3">
+                    <i class="fas fa-check-circle fa-4x animate-bounce"></i>
+                </div>
+                <h2 class="mb-0">Email Verified!</h2>
+                <p class="mb-0 mt-2">Your account has been successfully activated</p>
+            </div>
+            <div class="card-body p-4 text-center">
+                <div class="mb-4">
+                    <div class="bg-light rounded-3 p-4 mb-4">
+                        <i class="fas fa-party-horn fa-3x text-warning mb-3"></i>
+                        <h4 class="text-success mb-3">🎉 Congratulations!</h4>
+                        <p class="mb-0">Your email address has been successfully verified and your account is now active.</p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-rocket me-2"></i>What you can do now:
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-link fa-2x text-primary mb-2"></i>
+                                <h6 class="fw-bold">Shorten URLs</h6>
+                                <small class="text-muted">Create short, manageable links</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-chart-bar fa-2x text-info mb-2"></i>
+                                <h6 class="fw-bold">Track Clicks</h6>
+                                <small class="text-muted">Monitor link performance</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-shield-alt fa-2x text-warning mb-2"></i>
+                                <h6 class="fw-bold">Secure Links</h6>
+                                <small class="text-muted">Safe and reliable URL shortening</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-gift me-2"></i>
+                    <strong>Welcome Bonus:</strong> As a new user, you get unlimited URL shortening for free!
+                </div>
+
+                <div class="d-grid gap-2 d-md-block">
+                    <a asp-controller="Url" asp-action="Create" class="btn btn-success btn-lg me-md-2">
+                        <i class="fas fa-plus me-2"></i>Create Your First Short URL
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-home me-2"></i>Go to Dashboard
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer text-center py-3 bg-light">
+                <p class="mb-2">
+                    <i class="fas fa-envelope me-1"></i>
+                    A welcome email has been sent to your inbox with more information.
+                </p>
+                <p class="mb-0">
+                    Need help getting started? 
+                    <a href="#" class="text-decoration-none fw-bold">
+                        <i class="fas fa-question-circle me-1"></i>View Tutorial
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confetti Animation -->
+<div id="confetti-container"></div>
+
+@section Scripts {
+    <script>
+        // Confetti animation
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff'];
+            const confettiContainer = document.getElementById('confetti-container');
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.zIndex = '9999';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.borderRadius = '50%';
+                confetti.style.animation = `confettiFall ${Math.random() * 3 + 2}s linear forwards`;
+                
+                confettiContainer.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    if (confetti.parentNode) {
+                        confetti.parentNode.removeChild(confetti);
+                    }
+                }, 5000);
+            }
+        }
+
+        // Add CSS for confetti animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @@keyframes confettiFall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+            
+            @@keyframes bounce {
+                0%, 20%, 50%, 80%, 100% {
+                    transform: translateY(0);
+                }
+                40% {
+                    transform: translateY(-10px);
+                }
+                60% {
+                    transform: translateY(-5px);
+                }
+            }
+            
+            .animate-bounce {
+                animation: bounce 1s infinite;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Start confetti when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            createConfetti();
+            
+            // Create more confetti every 2 seconds for 10 seconds
+            let confettiCount = 0;
+            const confettiInterval = setInterval(() => {
+                if (confettiCount < 5) {
+                    createConfetti();
+                    confettiCount++;
+                } else {
+                    clearInterval(confettiInterval);
+                }
+            }, 2000);
+        });
+
+        // Add click tracking for buttons
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Add ripple effect
+                const ripple = document.createElement('span');
+                ripple.style.position = 'absolute';
+                ripple.style.borderRadius = '50%';
+                ripple.style.background = 'rgba(255,255,255,0.6)';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.animation = 'ripple 0.6s linear';
+                ripple.style.pointerEvents = 'none';
+                
+                this.style.position = 'relative';
+                this.style.overflow = 'hidden';
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    if (ripple.parentNode) {
+                        ripple.parentNode.removeChild(ripple);
+                    }
+                }, 600);
+            });
+        });
+
+        // Add ripple animation CSS
+        const rippleStyle = document.createElement('style');
+        rippleStyle.textContent = `
+            @@keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(rippleStyle);
+    </script>
+} 

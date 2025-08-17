@@ -45,23 +45,11 @@
                                         <span class="badge bg-secondary fs-6">@Model.ShortenedUrl</span>
                                     </div>
                                     <div class="input-group input-group-sm">
-                                        <input type="text" class="form-control" value="@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })" readonly />
-                                        <button class="btn btn-outline-secondary" onclick="copyToClipboard('@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })')">
+                                        <input type="text" class="form-control" value="@(Context.Request.Scheme)://@(Context.Request.Host)/@Model.ShortenedUrl" readonly />
+                                        <button class="btn btn-outline-secondary" onclick="copyToClipboard('@(Context.Request.Scheme)://@(Context.Request.Host)/@Model.ShortenedUrl')">
                                             <i class="fas fa-copy"></i>
                                         </button>
                                     </div>
-                                </dd>
-
-                                <dt class="col-sm-4 fw-bold">Custom Alias:</dt>
-                                <dd class="col-sm-8">
-                                    @if (!string.IsNullOrEmpty(Model.CustomAlias))
-                                    {
-                                        <span class="badge bg-info fs-6">@Model.CustomAlias</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">None</span>
-                                    }
                                 </dd>
                             </dl>
                         </div>
@@ -118,7 +106,7 @@
                                         <button class="btn btn-success" onclick="testUrl()">
                                             <i class="fas fa-external-link-alt me-1"></i>Test URL
                                         </button>
-                                        <a href="@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })" target="_blank" class="btn btn-info">
+                                        <a href="@(Context.Request.Scheme)://@(Context.Request.Host)/@Model.ShortenedUrl" target="_blank" class="btn btn-info">
                                             <i class="fas fa-external-link-alt me-1"></i>Open in New Tab
                                         </a>
                                     </div>
@@ -164,7 +152,7 @@
         }
 
         function shareUrl() {
-            const url = '@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })';
+            const url = '@(Context.Request.Scheme)://@(Context.Request.Host)/@Model.ShortenedUrl';
             if (navigator.share) {
                 navigator.share({
                     title: 'Shortened URL',
@@ -177,7 +165,7 @@
         }
 
         function testUrl() {
-            const url = '@Url.Action("RedirectToUrl", "Url", new { shortCode = Model.ShortenedUrl })';
+            const url = '@(Context.Request.Scheme)://@(Context.Request.Host)/@Model.ShortenedUrl';
             window.open(url, '_blank');
         }
     </script>

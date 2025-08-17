@@ -1,0 +1,201 @@
+@model shortenerURL_vibing.Models.CreateUrlResultViewModel
+
+@{
+    ViewData["Title"] = "URL Shortened Successfully";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Success Card -->
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>URL Shortened Successfully!
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.IsExistingUrl)
+                    {
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            This URL was already shortened. We've returned the existing short URL.
+                        </div>
+                    }
+
+                    <!-- Original URL -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Original URL:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="@Model.OriginalUrl" readonly />
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('@Model.OriginalUrl')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shortened URL -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Short URL:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control text-primary fw-bold" value="@Model.ShortenedUrl" readonly id="shortUrl" />
+                            <button class="btn btn-primary" type="button" onclick="copyToClipboard('@Model.ShortenedUrl')">
+                                <i class="fas fa-copy me-1"></i>Copy
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <i class="fas fa-external-link-alt me-1"></i>
+                            <a href="@Model.ShortenedUrl" target="_blank" rel="noopener noreferrer">Test your short URL</a>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a asp-action="Create" class="btn btn-success me-md-2">
+                            <i class="fas fa-plus me-1"></i>Create Another URL
+                        </a>
+                        <a href="/" class="btn btn-secondary">
+                            <i class="fas fa-home me-1"></i>Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.IsUserRegistered)
+            {
+                <!-- Save to Created URLs Card (Only for registered users) -->
+                <div class="card mt-4 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bookmark me-2"></i>Save to Your Created URLs
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            You're logged in! Would you like to save this URL to your personal collection for easy management?
+                        </p>
+                        
+                        <form asp-action="SaveToCreated" method="post" class="mt-3">
+                            <input type="hidden" name="shortCode" value="@Model.ShortCode" />
+                            
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Title (Optional):</label>
+                                <input type="text" class="form-control" id="title" name="title" placeholder="Give your URL a descriptive title" />
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes (Optional):</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Add any notes about this URL"></textarea>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" class="btn btn-secondary me-md-2" onclick="skipSaving()">
+                                    <i class="fas fa-times me-1"></i>Skip
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-bookmark me-1"></i>Save to My URLs
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Login Prompt Card (Only for non-registered users) -->
+                <div class="card mt-4 border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user-plus me-2"></i>Want to Manage Your URLs?
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            Create an account to save and manage your shortened URLs, view analytics, and more!
+                        </p>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a href="/Account/Register" class="btn btn-info me-md-2">
+                                <i class="fas fa-user-plus me-1"></i>Sign Up
+                            </a>
+                            <a href="/Account/Login" class="btn btn-outline-info">
+                                <i class="fas fa-sign-in-alt me-1"></i>Log In
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- URL Stats Card -->
+            <div class="card mt-4 border-light">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>URL Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <strong>Short Code:</strong> @Model.ShortCode
+                            </small>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <strong>Usage Count:</strong> @Model.ShortUrl.UsageCount
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Copy Success Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="copyToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-success text-white">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong class="me-auto">Success!</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            URL copied to clipboard!
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                // Show success toast
+                var toastEl = document.getElementById('copyToast');
+                var toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            }).catch(function(err) {
+                // Fallback for older browsers
+                var textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                var toastEl = document.getElementById('copyToast');
+                var toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            });
+        }
+
+        function skipSaving() {
+            window.location.href = '@Url.Action("Index", "Home")';
+        }
+
+        // Auto-focus on the short URL for easy selection
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('shortUrl').focus();
+            document.getElementById('shortUrl').select();
+        });
+    </script>
+}

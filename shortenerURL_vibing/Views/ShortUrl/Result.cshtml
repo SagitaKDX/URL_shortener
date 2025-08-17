@@ -1,0 +1,254 @@
+@model shortenerURL_vibing.Models.ViewModels.ShortUrlResultViewModel
+
+@{
+    ViewData["Title"] = "URL Shortened Successfully";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-check-circle"></i> 
+                    @if (Model.IsExisting)
+                    {
+                        <text>URL Found and Reused!</text>
+                    }
+                    else
+                    {
+                        <text>URL Shortened Successfully!</text>
+                    }
+                </h3>
+            </div>
+            <div class="card-body">
+                @if (Model.IsExisting)
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-recycle"></i>
+                        <strong>Smart URL Reuse:</strong> This URL was already shortened before, so we're reusing the existing short URL to keep things organized!
+                    </div>
+                }
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="fas fa-link"></i> Your Short URL:
+                    </label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-lg" value="@Model.FullShortUrl" readonly id="shortUrl" />
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="fas fa-globe"></i> Original URL:
+                    </label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="@Model.ShortUrl.OriginalUrl" readonly />
+                        <a href="@Model.ShortUrl.OriginalUrl" target="_blank" class="btn btn-outline-primary">
+                            <i class="fas fa-external-link-alt"></i> Visit
+                        </a>
+                    </div>
+                </div>
+
+                @if (Model.IsSaved && Model.CreatedUrl != null)
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-save"></i>
+                        <strong>Saved to Your Account:</strong> This URL has been saved to your account for easy management and analytics.
+                        @if (!string.IsNullOrEmpty(Model.CreatedUrl.Title))
+                        {
+                            <br><strong>Title:</strong> @Model.CreatedUrl.Title
+                        }
+                    </div>
+                }
+
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <i class="fas fa-mouse-pointer fa-2x text-primary mb-2"></i>
+                                <h5 class="card-title">@Model.ShortUrl.UsageCount</h5>
+                                <p class="card-text text-muted">Total Clicks</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <i class="fas fa-calendar fa-2x text-success mb-2"></i>
+                                <h5 class="card-title">@DateTime.UtcNow.ToString("MMM dd")</h5>
+                                <p class="card-text text-muted">Created Today</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <i class="fas fa-share-alt fa-2x text-info mb-2"></i>
+                                <h5 class="card-title">Ready</h5>
+                                <p class="card-text text-muted">To Share</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="row">
+                    <div class="col-md-6">
+                        <a href="@Url.Action("Create")" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create Another
+                        </a>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a href="@Url.Action("MyUrls")" class="btn btn-outline-secondary">
+                                <i class="fas fa-list"></i> My URLs
+                            </a>
+                            @if (Model.IsSaved && Model.CreatedUrl != null)
+                            {
+                                <a href="@Url.Action("Analytics", new { id = Model.CreatedUrl.Id })" class="btn btn-outline-info ms-2">
+                                    <i class="fas fa-chart-bar"></i> Analytics
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Register", "Account")" class="btn btn-outline-primary">
+                                <i class="fas fa-user-plus"></i> Create Account
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-share"></i> Quick Share
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 col-md-3 mb-2">
+                            <a href="https://twitter.com/intent/tweet?url=@Uri.EscapeDataString(Model.FullShortUrl)" 
+                               target="_blank" class="btn btn-outline-primary w-100">
+                                <i class="fab fa-twitter"></i><br>
+                                <small>Twitter</small>
+                            </a>
+                        </div>
+                        <div class="col-6 col-md-3 mb-2">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(Model.FullShortUrl)" 
+                               target="_blank" class="btn btn-outline-primary w-100">
+                                <i class="fab fa-facebook"></i><br>
+                                <small>Facebook</small>
+                            </a>
+                        </div>
+                        <div class="col-6 col-md-3 mb-2">
+                            <a href="https://www.linkedin.com/sharing/share-offsite/?url=@Uri.EscapeDataString(Model.FullShortUrl)" 
+                               target="_blank" class="btn btn-outline-primary w-100">
+                                <i class="fab fa-linkedin"></i><br>
+                                <small>LinkedIn</small>
+                            </a>
+                        </div>
+                        <div class="col-6 col-md-3 mb-2">
+                            <a href="mailto:?subject=Check out this link&body=@Uri.EscapeDataString(Model.FullShortUrl)" 
+                               class="btn btn-outline-primary w-100">
+                                <i class="fas fa-envelope"></i><br>
+                                <small>Email</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let copyButton = null;
+        
+        function copyToClipboard() {
+            const shortUrlInput = document.getElementById('shortUrl');
+            const copyBtn = event.target.closest('button');
+            copyButton = copyBtn;
+            
+            // Select and copy the text
+            shortUrlInput.select();
+            shortUrlInput.setSelectionRange(0, 99999); // For mobile devices
+            
+            try {
+                // Try the modern clipboard API first
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(shortUrlInput.value).then(function() {
+                        showCopySuccess();
+                    }).catch(function() {
+                        // Fallback to execCommand
+                        fallbackCopy();
+                    });
+                } else {
+                    // Fallback for older browsers
+                    fallbackCopy();
+                }
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+                showCopyError();
+            }
+        }
+        
+        function fallbackCopy() {
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showCopySuccess();
+                } else {
+                    showCopyError();
+                }
+            } catch (err) {
+                showCopyError();
+            }
+        }
+        
+        function showCopySuccess() {
+            const originalHtml = copyButton.innerHTML;
+            copyButton.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            copyButton.classList.remove('btn-outline-secondary');
+            copyButton.classList.add('btn-success');
+            
+            setTimeout(() => {
+                copyButton.innerHTML = originalHtml;
+                copyButton.classList.remove('btn-success');
+                copyButton.classList.add('btn-outline-secondary');
+            }, 2000);
+        }
+        
+        function showCopyError() {
+            const originalHtml = copyButton.innerHTML;
+            copyButton.innerHTML = '<i class="fas fa-times"></i> Failed';
+            copyButton.classList.remove('btn-outline-secondary');
+            copyButton.classList.add('btn-danger');
+            
+            setTimeout(() => {
+                copyButton.innerHTML = originalHtml;
+                copyButton.classList.remove('btn-danger');
+                copyButton.classList.add('btn-outline-secondary');
+            }, 2000);
+        }
+
+        // Auto-select URL on page load for easy copying
+        document.addEventListener('DOMContentLoaded', function() {
+            const shortUrlInput = document.getElementById('shortUrl');
+            if (shortUrlInput) {
+                shortUrlInput.focus();
+                shortUrlInput.select();
+            }
+        });
+    </script>
+}

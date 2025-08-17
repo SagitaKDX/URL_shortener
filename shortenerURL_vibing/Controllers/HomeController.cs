@@ -15,8 +15,7 @@ namespace shortenerURL_vibing.Controllers
 
         public IActionResult Index()
         {
-            // Redirect to URL shortener
-            return RedirectToAction("Index", "Url");
+            return View();
         }
 
         public IActionResult Privacy()

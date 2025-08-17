@@ -35,18 +35,6 @@
                                 <dd class="col-sm-8">
                                     <span class="badge bg-secondary">@Model.ShortenedUrl</span>
                                 </dd>
-
-                                <dt class="col-sm-4 fw-bold">Custom Alias:</dt>
-                                <dd class="col-sm-8">
-                                    @if (!string.IsNullOrEmpty(Model.CustomAlias))
-                                    {
-                                        <span class="badge bg-info">@Model.CustomAlias</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">None</span>
-                                    }
-                                </dd>
                             </dl>
                         </div>
                         <div class="col-md-6">

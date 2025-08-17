@@ -1,0 +1,269 @@
+@model shortenerURL_vibing.Models.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Users</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalUsers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Short URLs</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalShortUrls</div>
+                            <div class="text-xs text-muted">Legacy URLs: @Model.TotalUrls</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-link fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Usage</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalUsage.ToString("N0")</div>
+                            <div class="text-xs text-muted">Legacy Clicks: @Model.TotalClicks.ToString("N0")</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-mouse-pointer fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Active Users</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ActiveUsers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Row -->
+    <div class="row mb-4">
+        <div class="col-xl-4 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Users (Last 7 Days: @Model.RecentUsers)</h6>
+                    <a asp-action="Users" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentUserRegistrations.Any())
+                    {
+                        @foreach (var user in Model.RecentUserRegistrations)
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar me-3">
+                                    <div class="avatar-initial bg-light rounded-circle">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">@(user.DisplayName ?? "Unknown")</h6>
+                                    <small class="text-muted">@user.Email</small>
+                                    <br>
+                                    <small class="text-muted">@user.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+                                <div>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactive</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">No recent user registrations</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-success">Recent Short URLs (Last 7 Days: @Model.RecentShortUrls)</h6>
+                    <a asp-action="Urls" class="btn btn-sm btn-success">View All</a>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentShortUrlsCreated.Any())
+                    {
+                        @foreach (var shortUrl in Model.RecentShortUrlsCreated)
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1 me-2">
+                                        <h6 class="mb-1 text-truncate">
+                                            <a href="/@shortUrl.Code" target="_blank" class="text-decoration-none">
+                                                @Context.Request.Host/@shortUrl.Code
+                                            </a>
+                                        </h6>
+                                        <small class="text-muted text-truncate d-block">@shortUrl.OriginalUrl</small>
+                                        <small class="text-muted">
+                                            @shortUrl.CreatedDate.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-info">@shortUrl.UsageCount uses</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">No recent Short URLs created</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">Top Performing URLs (by Usage Count)</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.TopShortUrls.Any())
+                    {
+                        @foreach (var shortUrl in Model.TopShortUrls)
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1 me-2">
+                                        <h6 class="mb-1 text-truncate">
+                                            <a href="/@shortUrl.Code" target="_blank" class="text-decoration-none">
+                                                @Context.Request.Host/@shortUrl.Code
+                                            </a>
+                                        </h6>
+                                        <small class="text-muted text-truncate d-block">@shortUrl.OriginalUrl</small>
+                                        <small class="text-muted">
+                                            Created: @shortUrl.CreatedDate.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <h6 class="mb-0 text-info">@shortUrl.UsageCount.ToString("N0")</h6>
+                                        <small class="text-muted">uses</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">No URLs with usage yet</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Row -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a asp-action="Users" class="btn btn-outline-primary btn-block">
+                                <i class="fas fa-users fa-fw"></i> Manage Users
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a asp-action="Urls" class="btn btn-outline-success btn-block">
+                                <i class="fas fa-link fa-fw"></i> Manage URLs
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a asp-action="BackToUserView" class="btn btn-outline-info btn-block">
+                                <i class="fas fa-eye fa-fw"></i> User View
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a asp-controller="Account" asp-action="TestEmail" class="btn btn-outline-warning btn-block">
+                                <i class="fas fa-envelope fa-fw"></i> Test Email
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 0.25rem solid #4e73df !important;
+    }
+    .border-left-success {
+        border-left: 0.25rem solid #1cc88a !important;
+    }
+    .border-left-info {
+        border-left: 0.25rem solid #36b9cc !important;
+    }
+    .border-left-warning {
+        border-left: 0.25rem solid #f6c23e !important;
+    }
+    .avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+    .avatar-initial {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .text-gray-800 {
+        color: #5a5c69 !important;
+    }
+    .text-gray-300 {
+        color: #dddfeb !important;
+    }
+</style>

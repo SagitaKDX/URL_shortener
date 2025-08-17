@@ -5,6 +5,7 @@ namespace shortenerURL_vibing.Services
     public interface IUrlService
     {
         Task<IEnumerable<UrlModel>> GetAllUrlsAsync();
+        Task<IEnumerable<UrlModel>> GetRegisteredUsersUrlsAsync();
         Task<UrlModel?> GetUrlByIdAsync(int id);
         Task<UrlModel?> GetUrlByShortCodeAsync(string shortCode);
         Task<UrlModel> CreateUrlAsync(UrlModel urlModel);

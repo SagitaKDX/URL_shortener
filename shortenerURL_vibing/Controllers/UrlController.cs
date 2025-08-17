@@ -7,16 +7,18 @@ namespace shortenerURL_vibing.Controllers
     public class UrlController : Controller
     {
         private readonly IUrlService _urlService;
+        private readonly IShortUrlService _shortUrlService;
 
-        public UrlController(IUrlService urlService)
+        public UrlController(IUrlService urlService, IShortUrlService shortUrlService)
         {
             _urlService = urlService;
+            _shortUrlService = shortUrlService;
         }
 
         // GET: Url
         public async Task<IActionResult> Index()
         {
-            var urls = await _urlService.GetAllUrlsAsync();
+            var urls = await _urlService.GetRegisteredUsersUrlsAsync();
             return View(urls);
         }
 
@@ -29,33 +31,72 @@ namespace shortenerURL_vibing.Controllers
         // POST: Url/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("OriginalUrl,CustomAlias")] UrlModel urlModel)
+        public async Task<IActionResult> Create([Bind("OriginalUrl")] UrlModel urlModel)
         {
             if (ModelState.IsValid)
             {
                 try
                 {
-                    // Check if custom alias is unique if provided
-                    if (!string.IsNullOrEmpty(urlModel.CustomAlias))
+                    // Create shortened URL without saving to user's CreatedUrls
+                    var result = await _shortUrlService.CreateShortUrlAsync(urlModel.OriginalUrl);
+                    
+                    // Check if user is registered
+                    var userId = HttpContext.Session.GetString("UserId");
+                    bool isUserRegistered = !string.IsNullOrEmpty(userId);
+                    
+                    // Create result view model
+                    var resultViewModel = new CreateUrlResultViewModel
                     {
-                        if (!await _urlService.IsCustomAliasUniqueAsync(urlModel.CustomAlias))
-                        {
-                            ModelState.AddModelError("CustomAlias", "This custom alias is already in use.");
-                            return View(urlModel);
-                        }
-                        urlModel.ShortenedUrl = urlModel.CustomAlias;
-                    }
-
-                    var createdUrl = await _urlService.CreateUrlAsync(urlModel);
-                    TempData["SuccessMessage"] = "URL shortened successfully!";
-                    return RedirectToAction(nameof(Index));
+                        OriginalUrl = urlModel.OriginalUrl,
+                        ShortCode = result.ShortUrl.Code,
+                        ShortenedUrl = $"{Request.Scheme}://{Request.Host}/{result.ShortUrl.Code}",
+                        IsUserRegistered = isUserRegistered,
+                        IsExistingUrl = result.IsExisting,
+                        ShortUrl = result.ShortUrl
+                    };
+                    
+                    return View("Result", resultViewModel);
                 }
                 catch (Exception ex)
                 {
-                    ModelState.AddModelError("", "An error occurred while creating the shortened URL.");
+                    ModelState.AddModelError("", $"An error occurred while creating the shortened URL: {ex.Message}");
                 }
             }
             return View(urlModel);
+        }
+
+        // POST: Url/SaveToCreated
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveToCreated(string shortCode, string title = "", string notes = "")
+        {
+            var userIdString = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out Guid userId))
+            {
+                TempData["ErrorMessage"] = "You must be logged in to save URLs.";
+                return RedirectToAction("Create");
+            }
+
+            try
+            {
+                // Get the ShortUrl by code first
+                var shortUrl = await _shortUrlService.GetShortUrlByCodeAsync(shortCode);
+                if (shortUrl == null)
+                {
+                    TempData["ErrorMessage"] = "Short URL not found.";
+                    return RedirectToAction("Create");
+                }
+
+                // Save to user's created URLs
+                await _shortUrlService.SaveUrlForUserAsync(userId, shortUrl.Id, title, notes);
+                TempData["SuccessMessage"] = "URL saved to your created URLs successfully!";
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error saving URL: {ex.Message}";
+                return RedirectToAction("Create");
+            }
         }
 
         // GET: Url/Edit/5
@@ -99,7 +140,7 @@ namespace shortenerURL_vibing.Controllers
                     TempData["SuccessMessage"] = "URL updated successfully!";
                     return RedirectToAction(nameof(Index));
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     ModelState.AddModelError("", "An error occurred while updating the URL.");
                 }
@@ -143,15 +184,36 @@ namespace shortenerURL_vibing.Controllers
             if (string.IsNullOrEmpty(shortCode))
                 return NotFound();
 
-            var urlModel = await _urlService.GetUrlByShortCodeAsync(shortCode);
-            if (urlModel == null)
-                return NotFound();
+            try
+            {
+                // First try the new ShortUrl system
+                var shortUrl = await _shortUrlService.GetShortUrlByCodeAsync(shortCode);
+                if (shortUrl != null && shortUrl.IsActive)
+                {
+                    // Increment usage count
+                    await _shortUrlService.IncrementUsageCountAsync(shortCode);
+                    
+                    // Redirect to the original URL
+                    return Redirect(shortUrl.OriginalUrl);
+                }
 
-            // Increment click count
-            await _urlService.IncrementClickCountAsync(urlModel.Id);
+                // Fallback to old system for backward compatibility
+                var urlModel = await _urlService.GetUrlByShortCodeAsync(shortCode);
+                if (urlModel != null && urlModel.IsActive)
+                {
+                    // Increment click count for old system
+                    await _urlService.IncrementClickCountAsync(urlModel.Id);
+                    
+                    return Redirect(urlModel.OriginalUrl);
+                }
 
-            // Redirect to original URL in new tab
-            return Redirect(urlModel.OriginalUrl);
+                // If not found in either system
+                return NotFound("Short URL not found or has been deactivated.");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "An error occurred while processing your request.");
+            }
         }
 
         // GET: Url/Details/5
