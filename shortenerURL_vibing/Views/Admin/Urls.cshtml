@@ -1,4 +1,4 @@
-@model shortenerURL_vibing.Models.ViewModels.AdminUrlManagementViewModel
+@model shortenerURL_vibing.Models.ViewModels.AdminShortUrlManagementViewModel
 
 @{
     ViewData["Title"] = "URL Management";
@@ -17,15 +17,16 @@
     <div class="card-body">
         <form method="get" class="row g-3">
             <div class="col-md-4">
-                <label for="searchTerm" class="form-label">Search URLs</label>
-                <input type="text" class="form-control" id="searchTerm" name="searchTerm" value="@Model.SearchTerm" placeholder="Search by URL or alias">
+                <label for="search" class="form-label">Search URLs</label>
+                <input type="text" class="form-control" id="search" name="search" value="@Model.SearchTerm" placeholder="Search by URL or code">
             </div>
             <div class="col-md-3">
                 <label for="sortBy" class="form-label">Sort By</label>
                 <select class="form-control" id="sortBy" name="sortBy">
-                    <option value="CreatedDate" selected="@(Model.SortBy == "CreatedDate")">Created Date</option>
-                    <option value="ClickCount" selected="@(Model.SortBy == "ClickCount")">Click Count</option>
+                    <option value="UsageCount" selected="@(Model.SortBy == "UsageCount")">Usage Count</option>
+                    <option value="Code" selected="@(Model.SortBy == "Code")">Short Code</option>
                     <option value="OriginalUrl" selected="@(Model.SortBy == "OriginalUrl")">Original URL</option>
+                    <option value="IsActive" selected="@(Model.SortBy == "IsActive")">Status</option>
                 </select>
             </div>
             <div class="col-md-3">
@@ -49,55 +50,66 @@
 <!-- URLs Table -->
 <div class="card">
     <div class="card-body">
-        @if (Model.Urls.Any())
+        @if (Model.ShortUrls.Any())
         {
             <div class="table-responsive">
                 <table class="table table-striped">
                     <thead>
                         <tr>
-                            <th>Short URL</th>
+                            <th>Short Code</th>
                             <th>Original URL</th>
-                            <th>Clicks</th>
-                            <th>Created By</th>
-                            <th>Created Date</th>
+                            <th>Usage Count</th>
+                            <th>Saved By Users</th>
+                            <th>Total Saves</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var urlWithUser in Model.Urls)
+                        @foreach (var shortUrlWithUsers in Model.ShortUrls)
                         {
                             <tr>
                                 <td>
-                                    <code>@urlWithUser.Url.ShortenedUrl</code>
+                                    <code class="text-primary">@shortUrlWithUsers.ShortUrl.Code</code>
+                                    <br>
+                                    <small class="text-muted">
+                                        <a href="/@shortUrlWithUsers.ShortUrl.Code" target="_blank" class="text-decoration-none">
+                                            @Context.Request.Host/@shortUrlWithUsers.ShortUrl.Code
+                                            <i class="fas fa-external-link-alt fa-sm"></i>
+                                        </a>
+                                    </small>
                                 </td>
                                 <td>
-                                    <a href="@urlWithUser.Url.OriginalUrl" target="_blank" class="text-decoration-none" title="@urlWithUser.Url.OriginalUrl">
-                                        @(urlWithUser.Url.OriginalUrl.Length > 50 ? urlWithUser.Url.OriginalUrl.Substring(0, 50) + "..." : urlWithUser.Url.OriginalUrl)
+                                    <a href="@shortUrlWithUsers.ShortUrl.OriginalUrl" target="_blank" class="text-decoration-none" title="@shortUrlWithUsers.ShortUrl.OriginalUrl">
+                                        @(shortUrlWithUsers.ShortUrl.OriginalUrl.Length > 50 ? shortUrlWithUsers.ShortUrl.OriginalUrl.Substring(0, 50) + "..." : shortUrlWithUsers.ShortUrl.OriginalUrl)
                                         <i class="fas fa-external-link-alt fa-sm"></i>
                                     </a>
                                 </td>
                                 <td>
-                                    <span class="badge bg-success">@urlWithUser.Url.ClickCount</span>
+                                    <span class="badge bg-info">@shortUrlWithUsers.ShortUrl.UsageCount</span>
                                 </td>
                                 <td>
-                                    @if (urlWithUser.User != null)
+                                    @if (shortUrlWithUsers.SavedByUsers.Any())
                                     {
-                                        <span>@urlWithUser.User.DisplayName</span>
-                                        <small class="text-muted d-block">@urlWithUser.User.Email</small>
+                                        @foreach (var user in shortUrlWithUsers.SavedByUsers.Take(3))
+                                        {
+                                            <span class="badge bg-secondary me-1">@user.DisplayName</span>
+                                        }
+                                        @if (shortUrlWithUsers.SavedByUsers.Count > 3)
+                                        {
+                                            <span class="text-muted">+@(shortUrlWithUsers.SavedByUsers.Count - 3) more</span>
+                                        }
                                     }
                                     else
                                     {
-                                        <span class="text-muted">Anonymous</span>
+                                        <span class="text-muted">None</span>
                                     }
                                 </td>
                                 <td>
-                                    <span title="@urlWithUser.Url.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss UTC")">
-                                        @urlWithUser.Url.CreatedDate.ToString("yyyy-MM-dd")
-                                    </span>
+                                    <span class="badge bg-success">@shortUrlWithUsers.TotalSaves</span>
                                 </td>
                                 <td>
-                                    @if (urlWithUser.Url.IsActive)
+                                    @if (shortUrlWithUsers.ShortUrl.IsActive)
                                     {
                                         <span class="badge bg-success">Active</span>
                                     }
@@ -108,22 +120,19 @@
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm" role="group">
-                                        <a href="@Url.Action("UrlDetails", new { id = urlWithUser.Url.Id })" class="btn btn-outline-primary" title="View Details">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        @if (urlWithUser.Url.IsActive)
+                                        @if (shortUrlWithUsers.ShortUrl.IsActive)
                                         {
-                                            <button type="button" class="btn btn-outline-warning" onclick="toggleUrlStatus('@urlWithUser.Url.Id', false)" title="Deactivate">
+                                            <button type="button" class="btn btn-outline-warning" onclick="toggleUrlStatus('@shortUrlWithUsers.ShortUrl.Id', false)" title="Deactivate">
                                                 <i class="fas fa-pause"></i>
                                             </button>
                                         }
                                         else
                                         {
-                                            <button type="button" class="btn btn-outline-success" onclick="toggleUrlStatus('@urlWithUser.Url.Id', true)" title="Activate">
+                                            <button type="button" class="btn btn-outline-success" onclick="toggleUrlStatus('@shortUrlWithUsers.ShortUrl.Id', true)" title="Activate">
                                                 <i class="fas fa-play"></i>
                                             </button>
                                         }
-                                        <button type="button" class="btn btn-outline-danger" onclick="confirmDelete('@urlWithUser.Url.Id')" title="Delete">
+                                        <button type="button" class="btn btn-outline-danger" onclick="confirmDelete('@shortUrlWithUsers.ShortUrl.Id')" title="Delete">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </div>
@@ -190,13 +199,13 @@
             const message = activate ? 'activate' : 'deactivate';
             
             if (confirm(`Are you sure you want to ${message} this URL?`)) {
+                const formData = new FormData();
+                formData.append('id', urlId);
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '');
+
                 fetch(`@Url.Action("ToggleUrlStatus")`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                    },
-                    body: JSON.stringify({ urlId: urlId, activate: activate })
+                    body: formData
                 })
                 .then(response => response.json())
                 .then(data => {
@@ -215,13 +224,13 @@
 
         function confirmDelete(urlId) {
             if (confirm('Are you sure you want to delete this URL? This action cannot be undone.')) {
+                const formData = new FormData();
+                formData.append('id', urlId);
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '');
+
                 fetch(`@Url.Action("DeleteUrl")`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                    },
-                    body: JSON.stringify({ urlId: urlId })
+                    body: formData
                 })
                 .then(response => response.json())
                 .then(data => {

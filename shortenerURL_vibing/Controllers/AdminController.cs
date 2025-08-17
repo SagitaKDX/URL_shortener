@@ -66,15 +66,12 @@ namespace shortenerURL_vibing.Controllers
                 // Get statistics
                 model.TotalUsers = await _context.Users.CountAsync();
                 model.TotalUrls = await _context.Urls.CountAsync();
-                model.TotalShortUrls = await _context.ShortUrls.CountAsync();
                 model.TotalClicks = await _context.Urls.SumAsync(u => u.ClickCount);
-                model.TotalUsage = await _context.ShortUrls.SumAsync(s => s.UsageCount);
                 model.ActiveUsers = await _context.Users.CountAsync(u => u.IsActive);
 
                 var weekAgo = DateTime.UtcNow.AddDays(-7);
                 model.RecentUsers = await _context.Users.CountAsync(u => u.CreatedAt >= weekAgo);
                 model.RecentUrls = await _context.Urls.CountAsync(u => u.CreatedDate >= weekAgo);
-                model.RecentShortUrls = await _context.ShortUrls.CountAsync(s => s.CreatedDate >= weekAgo);
 
                 // Get recent registrations (last 5)
                 model.RecentUserRegistrations = await _context.Users
@@ -90,27 +87,8 @@ namespace shortenerURL_vibing.Controllers
                     .Take(5)
                     .ToListAsync();
 
-                // Get recent ShortUrls (last 5)
-                model.RecentShortUrlsCreated = await _context.ShortUrls
-                    .Where(s => s.IsActive)
-                    .OrderByDescending(s => s.CreatedDate)
-                    .Take(5)
-                    .ToListAsync();
-
-                // Get top clicked URLs (top 5) - Legacy system
-                model.TopUrls = await _context.Urls
-                    .Include(u => u.User)
-                    .Where(u => u.IsActive)
-                    .OrderByDescending(u => u.ClickCount)
-                    .Take(5)
-                    .ToListAsync();
-
-                // Get top performing ShortUrls by usage count (top 10)
-                model.TopShortUrls = await _context.ShortUrls
-                    .Where(s => s.IsActive && s.UsageCount > 0)
-                    .OrderByDescending(s => s.UsageCount)
-                    .Take(10)
-                    .ToListAsync();
+                // Get top performing URLs from ShortUrl table sorted by UsageCount (top 5)
+                model.TopUrls = (await _shortUrlService.GetTopUrlsAsync(5)).ToList();
 
                 return View(model);
             }
@@ -372,7 +350,7 @@ namespace shortenerURL_vibing.Controllers
         }
 
         // GET: Admin/Urls
-        public async Task<IActionResult> Urls(string search = "", string sortBy = "CreatedDate", string sortDirection = "desc", int page = 1)
+        public async Task<IActionResult> Urls(string search = "", string sortBy = "UsageCount", string sortDirection = "desc", int page = 1)
         {
             if (!await IsAdminAsync())
             {
@@ -383,45 +361,23 @@ namespace shortenerURL_vibing.Controllers
             try
             {
                 const int pageSize = 15;
-                var query = _context.Urls.Include(u => u.User).AsQueryable();
+                
+                // Use the new ShortUrl system instead of the old Urls table
+                var result = await _shortUrlService.GetShortUrlsForAdminAsync(search, sortBy, sortDirection, page, pageSize);
+                
+                var totalPages = (int)Math.Ceiling((double)result.TotalCount / pageSize);
 
-                // Search functionality
-                if (!string.IsNullOrEmpty(search))
+                var shortUrlViewModels = result.ShortUrls.Select(su => new ShortUrlWithUsersViewModel
                 {
-                    query = query.Where(u => u.OriginalUrl.Contains(search) || 
-                                           u.ShortenedUrl.Contains(search) ||
-                                           (u.CustomAlias != null && u.CustomAlias.Contains(search)) ||
-                                           (u.User != null && u.User.Email.Contains(search)));
-                }
-
-                // Sorting
-                query = sortBy.ToLower() switch
-                {
-                    "originalurl" => sortDirection == "asc" ? query.OrderBy(u => u.OriginalUrl) : query.OrderByDescending(u => u.OriginalUrl),
-                    "shortenedurl" => sortDirection == "asc" ? query.OrderBy(u => u.ShortenedUrl) : query.OrderByDescending(u => u.ShortenedUrl),
-                    "clickcount" => sortDirection == "asc" ? query.OrderBy(u => u.ClickCount) : query.OrderByDescending(u => u.ClickCount),
-                    "isactive" => sortDirection == "asc" ? query.OrderBy(u => u.IsActive) : query.OrderByDescending(u => u.IsActive),
-                    _ => sortDirection == "asc" ? query.OrderBy(u => u.CreatedDate) : query.OrderByDescending(u => u.CreatedDate)
-                };
-
-                var totalUrls = await query.CountAsync();
-                var totalPages = (int)Math.Ceiling((double)totalUrls / pageSize);
-
-                var urls = await query
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToListAsync();
-
-                var urlViewModels = urls.Select(url => new UrlWithUserViewModel
-                {
-                    Url = url,
-                    User = url.User
+                    ShortUrl = su.ShortUrl,
+                    SavedByUsers = su.SavedBy.Select(cu => cu.User!).Where(u => u != null).ToList(),
+                    TotalSaves = su.TotalSaves
                 }).ToList();
 
-                var model = new AdminUrlManagementViewModel
+                var model = new AdminShortUrlManagementViewModel
                 {
-                    Urls = urlViewModels,
-                    TotalUrls = totalUrls,
+                    ShortUrls = shortUrlViewModels,
+                    TotalUrls = result.TotalCount,
                     CurrentPage = page,
                     TotalPages = totalPages,
                     SearchTerm = search,
@@ -442,7 +398,7 @@ namespace shortenerURL_vibing.Controllers
         // POST: Admin/ToggleUrlStatus/{id}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ToggleUrlStatus(int id)
+        public async Task<IActionResult> ToggleUrlStatus(Guid id)
         {
             if (!await IsAdminAsync())
             {
@@ -451,19 +407,19 @@ namespace shortenerURL_vibing.Controllers
 
             try
             {
-                var url = await _context.Urls.FindAsync(id);
-                if (url == null)
+                var shortUrl = await _context.ShortUrls.FindAsync(id);
+                if (shortUrl == null)
                 {
                     return Json(new { success = false, message = "URL not found." });
                 }
 
-                url.IsActive = !url.IsActive;
+                shortUrl.IsActive = !shortUrl.IsActive;
                 await _context.SaveChangesAsync();
 
                 return Json(new { 
                     success = true, 
-                    message = $"URL {(url.IsActive ? "activated" : "deactivated")} successfully.",
-                    isActive = url.IsActive
+                    message = $"URL {(shortUrl.IsActive ? "activated" : "deactivated")} successfully.",
+                    isActive = shortUrl.IsActive
                 });
             }
             catch (Exception ex)
@@ -476,7 +432,7 @@ namespace shortenerURL_vibing.Controllers
         // POST: Admin/DeleteUrl/{id}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteUrl(int id)
+        public async Task<IActionResult> DeleteUrl(Guid id)
         {
             if (!await IsAdminAsync())
             {
@@ -485,13 +441,17 @@ namespace shortenerURL_vibing.Controllers
 
             try
             {
-                var url = await _context.Urls.FindAsync(id);
-                if (url == null)
+                var shortUrl = await _context.ShortUrls.FindAsync(id);
+                if (shortUrl == null)
                 {
                     return Json(new { success = false, message = "URL not found." });
                 }
 
-                _context.Urls.Remove(url);
+                // Also remove all associated CreatedUrl records
+                var createdUrls = await _context.CreatedUrls.Where(cu => cu.ShortUrlId == id).ToListAsync();
+                _context.CreatedUrls.RemoveRange(createdUrls);
+                
+                _context.ShortUrls.Remove(shortUrl);
                 await _context.SaveChangesAsync();
 
                 return Json(new { success = true, message = "URL deleted successfully." });

@@ -134,19 +134,19 @@ namespace shortenerURL_vibing.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("69d656e6-78e0-4fc5-be9f-86c6e74cae68"),
+                            Id = new Guid("b25ebef9-9318-40c8-87b1-4b18382ba0c8"),
                             MethodType = "Full Access",
                             Name = "Admin"
                         },
                         new
                         {
-                            Id = new Guid("831390fb-c4f9-47b0-86b8-30be9a5bf96a"),
+                            Id = new Guid("0ba01884-7cc2-4cc9-9ea7-ef81f9a21b6f"),
                             MethodType = "Standard Access",
                             Name = "User"
                         },
                         new
                         {
-                            Id = new Guid("556a723b-9659-4a36-9310-94a1d679a036"),
+                            Id = new Guid("c74e54be-1ff8-4327-891a-ba83542a7f79"),
                             MethodType = "Read Only",
                             Name = "Guest"
                         });

@@ -56,7 +56,7 @@ namespace shortenerURL_vibing.Models.ViewModels
         public int CurrentPage { get; set; } = 1;
         public int TotalPages { get; set; }
         public string SearchTerm { get; set; } = string.Empty;
-        public string SortBy { get; set; } = "CreatedDate";
+        public string SortBy { get; set; } = "UsageCount";
         public string SortDirection { get; set; } = "desc";
     }
 
@@ -64,5 +64,24 @@ namespace shortenerURL_vibing.Models.ViewModels
     {
         public UrlModel Url { get; set; } = null!;
         public User? User { get; set; }
+    }
+
+    // New view models for ShortUrl system
+    public class AdminShortUrlManagementViewModel
+    {
+        public List<ShortUrlWithUsersViewModel> ShortUrls { get; set; } = new List<ShortUrlWithUsersViewModel>();
+        public int TotalUrls { get; set; }
+        public int CurrentPage { get; set; } = 1;
+        public int TotalPages { get; set; }
+        public string SearchTerm { get; set; } = string.Empty;
+        public string SortBy { get; set; } = "UsageCount";
+        public string SortDirection { get; set; } = "desc";
+    }
+
+    public class ShortUrlWithUsersViewModel
+    {
+        public ShortUrl ShortUrl { get; set; } = null!;
+        public List<User> SavedByUsers { get; set; } = new List<User>();
+        public int TotalSaves { get; set; }
     }
 }

@@ -40,6 +40,9 @@ namespace shortenerURL_vibing.Services
         Task<IEnumerable<ShortUrl>> GetTopUrlsAsync(int count = 10);
         Task<IEnumerable<ShortUrl>> GetRecentUrlsAsync(int count = 10);
         Task<IEnumerable<ShortUrl>> GetRecentRegisteredUserUrlsAsync(int count = 10);
+        
+        // Admin management
+        Task<AdminShortUrlResult> GetShortUrlsForAdminAsync(string searchTerm = "", string sortBy = "UsageCount", string sortDirection = "desc", int page = 1, int pageSize = 15);
 
         // URL validation and generation
         Task<bool> IsCustomAliasAvailableAsync(string alias);
@@ -67,5 +70,18 @@ namespace shortenerURL_vibing.Services
         public int TotalUsage { get; set; }
         public DateTime CreatedDate { get; set; }
         public List<CreatedUrl> SavedByUsers { get; set; } = new List<CreatedUrl>();
+    }
+
+    public class AdminShortUrlResult
+    {
+        public List<ShortUrlWithSaveInfo> ShortUrls { get; set; } = new List<ShortUrlWithSaveInfo>();
+        public int TotalCount { get; set; }
+    }
+
+    public class ShortUrlWithSaveInfo
+    {
+        public ShortUrl ShortUrl { get; set; } = null!;
+        public List<CreatedUrl> SavedBy { get; set; } = new List<CreatedUrl>();
+        public int TotalSaves { get; set; }
     }
 }

@@ -584,5 +584,51 @@ namespace shortenerURL_vibing.Services
                 SavedByUsers = shortUrl.CreatedUrls.ToList()
             };
         }
+
+        public async Task<AdminShortUrlResult> GetShortUrlsForAdminAsync(string searchTerm = "", string sortBy = "UsageCount", string sortDirection = "desc", int page = 1, int pageSize = 15)
+        {
+            var query = _context.ShortUrls
+                .Include(su => su.CreatedUrls.Where(cu => cu.IsActive))
+                .ThenInclude(cu => cu.User)
+                .AsQueryable();
+
+            // Search functionality
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                query = query.Where(su => su.OriginalUrl.Contains(searchTerm) || 
+                                         su.Code.Contains(searchTerm) ||
+                                         su.NormalizeUrl.Contains(searchTerm));
+            }
+
+            // Apply sorting
+            query = sortBy.ToLower() switch
+            {
+                "originalurl" => sortDirection == "asc" ? query.OrderBy(su => su.OriginalUrl) : query.OrderByDescending(su => su.OriginalUrl),
+                "code" => sortDirection == "asc" ? query.OrderBy(su => su.Code) : query.OrderByDescending(su => su.Code),
+                "usagecount" => sortDirection == "asc" ? query.OrderBy(su => su.UsageCount) : query.OrderByDescending(su => su.UsageCount),
+                "isactive" => sortDirection == "asc" ? query.OrderBy(su => su.IsActive) : query.OrderByDescending(su => su.IsActive),
+                _ => query.OrderByDescending(su => su.UsageCount)
+            };
+
+            var totalCount = await query.CountAsync();
+
+            var shortUrls = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var results = shortUrls.Select(su => new ShortUrlWithSaveInfo
+            {
+                ShortUrl = su,
+                SavedBy = su.CreatedUrls.ToList(),
+                TotalSaves = su.CreatedUrls.Count
+            }).ToList();
+
+            return new AdminShortUrlResult
+            {
+                ShortUrls = results,
+                TotalCount = totalCount
+            };
+        }
     }
 }

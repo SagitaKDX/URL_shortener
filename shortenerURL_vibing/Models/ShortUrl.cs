@@ -36,9 +36,6 @@ namespace shortenerURL_vibing.Models
         [Display(Name = "Is Active")]
         public bool IsActive { get; set; } = true;
 
-        [Display(Name = "Created Date")]
-        public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
-
         // Navigation property for saved URLs
         public virtual ICollection<CreatedUrl> CreatedUrls { get; set; } = new List<CreatedUrl>();
     }
