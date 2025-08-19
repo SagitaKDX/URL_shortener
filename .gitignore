@@ -14,6 +14,9 @@ obj/
 .env.test.local
 .env.production.local
 
+# Configuration files with sensitive data
+appsettings.Development.json
+
 # Caches
 .cache/
 
