@@ -1,0 +1,117 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h2 class="mb-0">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </h2>
+                <p class="mb-0 mt-2">Welcome back! Please sign in to your account.</p>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Login" method="post" id="loginForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">
+                            <i class="fas fa-envelope me-1"></i>@Html.DisplayNameFor(model => model.Email)
+                        </label>
+                        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email address" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">
+                            <i class="fas fa-lock me-1"></i>@Html.DisplayNameFor(model => model.Password)
+                        </label>
+                        <div class="input-group">
+                            <input asp-for="Password" class="form-control form-control-lg" placeholder="Enter your password" autocomplete="current-password" />
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label">
+                            @Html.DisplayNameFor(model => model.RememberMe)
+                        </label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="loginSubmit">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </button>
+                    </div>
+                </form>
+
+                    <div class="text-center my-3">
+                        <div class="row align-items-center">
+                            <div class="col"><hr></div>
+                            <div class="col-auto px-3">
+                                <small class="text-muted">OR</small>
+                            </div>
+                            <div class="col"><hr></div>
+                        </div>
+                    </div>
+
+                    <!-- Google OAuth Button -->
+                    <form asp-action="ExternalLogin" asp-controller="Account" method="post" asp-antiforgery="true" class="d-grid">
+                        <input type="hidden" name="provider" value="Google" />
+                        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fab fa-google me-2"></i>Sign in with Google
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a asp-action="ForgotPassword" class="text-muted text-decoration-none">
+                            <i class="fas fa-key me-1"></i>Forgot your password?
+                        </a>
+                    </div>
+            </div>
+            <div class="card-footer text-center py-3 bg-light">
+                <p class="mb-0">
+                    Don't have an account? 
+                    <a asp-action="Register" class="text-decoration-none fw-bold">
+                        <i class="fas fa-user-plus me-1"></i>Create Account
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const password = document.getElementById('Password');
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            
+            // Toggle the eye icon
+            const icon = this.querySelector('i');
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        });
+
+        // Add loading state to submit button (only for the local login form)
+        const loginFormEl = document.getElementById('loginForm');
+        if (loginFormEl) {
+            loginFormEl.addEventListener('submit', function() {
+                const submitBtn = document.getElementById('loginSubmit');
+                if (submitBtn) {
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Signing In...';
+                    submitBtn.disabled = true;
+                }
+            });
+        }
+    </script>
+} 

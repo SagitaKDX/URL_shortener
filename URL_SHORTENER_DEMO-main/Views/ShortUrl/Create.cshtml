@@ -1,0 +1,127 @@
+@model shortenerURL_vibing.Models.ViewModels.CreateShortUrlViewModel
+
+@{
+    ViewData["Title"] = "Create Short URL";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-link"></i> Create Short URL
+                </h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="OriginalUrl" class="form-label">
+                            <i class="fas fa-globe"></i> Original URL <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="OriginalUrl" class="form-control" placeholder="https://example.com/very-long-url" />
+                        <span asp-validation-for="OriginalUrl" class="text-danger"></span>
+                        <div class="form-text">Enter the long URL you want to shorten</div>
+                    </div>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input asp-for="SaveToAccount" class="form-check-input" type="checkbox" />
+                                <label asp-for="SaveToAccount" class="form-check-label">
+                                    <i class="fas fa-save"></i> Save to My URLs
+                                </label>
+                            </div>
+                            <div class="form-text">Save this URL to your account for easy management and analytics</div>
+                        </div>
+
+                        <div id="accountOptions" style="@(Model.SaveToAccount ? "" : "display: none;")">
+                            <div class="mb-3">
+                                <label asp-for="Title" class="form-label">
+                                    <i class="fas fa-tag"></i> Title (Optional)
+                                </label>
+                                <input asp-for="Title" class="form-control" placeholder="My Website Link" />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                                <div class="form-text">Give this URL a memorable title</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Notes" class="form-label">
+                                    <i class="fas fa-sticky-note"></i> Notes (Optional)
+                                </label>
+                                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Additional notes about this URL..."></textarea>
+                                <span asp-validation-for="Notes" class="text-danger"></span>
+                                <div class="form-text">Add any notes or description for this URL</div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Pro Tip:</strong> 
+                            <a href="@Url.Action("Register", "Account")">Create an account</a> or 
+                            <a href="@Url.Action("Login", "Account")">sign in</a> to save your URLs and track analytics!
+                        </div>
+                    }
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-magic"></i> Shorten URL
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="mt-4 text-center">
+                <a href="@Url.Action("MyUrls")" class="btn btn-outline-secondary">
+                    <i class="fas fa-list"></i> View My URLs
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const saveToAccountCheckbox = document.getElementById('SaveToAccount');
+            const accountOptions = document.getElementById('accountOptions');
+            
+            if (saveToAccountCheckbox && accountOptions) {
+                saveToAccountCheckbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        accountOptions.style.display = '';
+                    } else {
+                        accountOptions.style.display = 'none';
+                    }
+                });
+            }
+
+            // Auto-focus the URL input
+            const urlInput = document.getElementById('OriginalUrl');
+            if (urlInput) {
+                urlInput.focus();
+            }
+
+            // Auto-format URL
+            const originalUrlInput = document.getElementById('OriginalUrl');
+            if (originalUrlInput) {
+                originalUrlInput.addEventListener('blur', function() {
+                    let url = this.value.trim();
+                    if (url && !url.match(/^https?:\/\//)) {
+                        url = 'https://' + url;
+                        this.value = url;
+                    }
+                });
+            }
+        });
+    </script>
+}

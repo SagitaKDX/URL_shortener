@@ -1,0 +1,288 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Profile Header -->
+        <div class="profile-header mb-4">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user-circle fa-4x text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <h2 class="mb-1">@(Model.DisplayName ?? Model.Email.Split('@')[0])</h2>
+                            <p class="text-muted mb-2">@Model.Email</p>
+                            <div class="profile-badges">
+                                @if (Model.EmailConfirmed)
+                                {
+                                    <span class="badge bg-success me-2">
+                                        <i class="fas fa-check-circle me-1"></i>Email Verified
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning me-2">
+                                        <i class="fas fa-exclamation-circle me-1"></i>Email Pending
+                                    </span>
+                                }
+                                
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-user-check me-1"></i>Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-user-slash me-1"></i>Inactive
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="profile-stats text-center">
+                                <div class="stat-item">
+                                    <div class="stat-value">@Model.CreatedAt.ToString("MMM yyyy")</div>
+                                    <div class="stat-label">Member Since</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- Profile Edit Form -->
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-gradient text-white py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Profile" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Email" />
+                    <input type="hidden" asp-for="CreatedAt" />
+                    <input type="hidden" asp-for="EmailConfirmed" />
+                    <input type="hidden" asp-for="IsActive" />
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Personal Information Section -->
+                    <div class="section-header">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h5>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>@Html.DisplayNameFor(model => model.Email)
+                            </label>
+                            <input asp-for="Email" class="form-control form-control-lg" readonly />
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>Email address cannot be changed for security reasons.
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DisplayName" class="form-label">
+                                <i class="fas fa-signature me-1"></i>@Html.DisplayNameFor(model => model.DisplayName)
+                            </label>
+                            <input asp-for="DisplayName" class="form-control form-control-lg" placeholder="Enter your display name" />
+                            <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>This name will be displayed in your account.
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Password Change Section -->
+                    <div class="section-header">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-lock me-2"></i>Change Password
+                        </h5>
+                        <p class="text-muted small">Leave password fields empty if you don't want to change your password.</p>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <label asp-for="CurrentPassword" class="form-label">
+                                <i class="fas fa-key me-1"></i>@Html.DisplayNameFor(model => model.CurrentPassword)
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="CurrentPassword" class="form-control form-control-lg" placeholder="Enter current password" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('CurrentPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="NewPassword" class="form-label">
+                                <i class="fas fa-lock me-1"></i>@Html.DisplayNameFor(model => model.NewPassword)
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="NewPassword" class="form-control form-control-lg" placeholder="Enter new password" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('NewPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ConfirmNewPassword" class="form-label">
+                                <i class="fas fa-check-double me-1"></i>@Html.DisplayNameFor(model => model.ConfirmNewPassword)
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="ConfirmNewPassword" class="form-control form-control-lg" placeholder="Confirm new password" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('ConfirmNewPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmNewPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Password Strength Indicator -->
+                    <div class="password-strength mb-4" id="passwordStrengthContainer" style="display: none;">
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" id="passwordStrength" style="width: 0%"></div>
+                        </div>
+                        <small class="form-text text-muted mt-1">
+                            Password strength: <span id="strengthLevel">Weak</span>
+                        </small>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg me-md-2">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg" id="saveBtn">
+                            <i class="fas fa-save me-2"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Account Information -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body p-4">
+                <h5 class="text-muted mb-3">
+                    <i class="fas fa-info-circle me-2"></i>Account Information
+                </h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <label>Account Created:</label>
+                            <span>@Model.CreatedAt.ToString("MMMM dd, yyyy 'at' hh:mm tt")</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <label>Account Status:</label>
+                            <span class="@(Model.IsActive ? "text-success" : "text-danger")">
+                                @(Model.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle password visibility
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const button = field.nextElementSibling.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                button.classList.remove('fa-eye');
+                button.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                button.classList.remove('fa-eye-slash');
+                button.classList.add('fa-eye');
+            }
+        }
+
+        // Password strength checker
+        document.getElementById('NewPassword').addEventListener('input', function() {
+            const password = this.value;
+            const strengthContainer = document.getElementById('passwordStrengthContainer');
+            const strengthBar = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('strengthLevel');
+            
+            if (password.length > 0) {
+                strengthContainer.style.display = 'block';
+                
+                let strength = 0;
+                let strengthLabel = 'Weak';
+                let strengthColor = 'bg-danger';
+                
+                // Check password criteria
+                if (password.length >= 8) strength += 25;
+                if (/[a-z]/.test(password)) strength += 25;
+                if (/[A-Z]/.test(password)) strength += 25;
+                if (/[0-9]/.test(password)) strength += 25;
+                
+                // Update strength indicator
+                if (strength >= 75) {
+                    strengthLabel = 'Strong';
+                    strengthColor = 'bg-success';
+                } else if (strength >= 50) {
+                    strengthLabel = 'Medium';
+                    strengthColor = 'bg-warning';
+                }
+                
+                strengthBar.style.width = strength + '%';
+                strengthBar.className = 'progress-bar ' + strengthColor;
+                strengthText.textContent = strengthLabel;
+            } else {
+                strengthContainer.style.display = 'none';
+            }
+        });
+
+        // Form submission loading state
+        document.querySelector('form').addEventListener('submit', function() {
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+            saveBtn.disabled = true;
+        });
+
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert-dismissible');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+} 

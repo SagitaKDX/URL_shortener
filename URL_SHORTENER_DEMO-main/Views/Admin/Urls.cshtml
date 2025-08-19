@@ -1,0 +1,250 @@
+@model shortenerURL_vibing.Models.ViewModels.AdminShortUrlManagementViewModel
+
+@{
+    ViewData["Title"] = "URL Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>URL Management</h2>
+    <div>
+        <span class="badge bg-primary">Total URLs: @Model.TotalUrls</span>
+    </div>
+</div>
+
+<!-- Search and Filter Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">Search URLs</label>
+                <input type="text" class="form-control" id="search" name="search" value="@Model.SearchTerm" placeholder="Search by URL or code">
+            </div>
+            <div class="col-md-3">
+                <label for="sortBy" class="form-label">Sort By</label>
+                <select class="form-control" id="sortBy" name="sortBy">
+                    <option value="UsageCount" selected="@(Model.SortBy == "UsageCount")">Usage Count</option>
+                    <option value="Code" selected="@(Model.SortBy == "Code")">Short Code</option>
+                    <option value="OriginalUrl" selected="@(Model.SortBy == "OriginalUrl")">Original URL</option>
+                    <option value="IsActive" selected="@(Model.SortBy == "IsActive")">Status</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="sortDirection" class="form-label">Order</label>
+                <select class="form-control" id="sortDirection" name="sortDirection">
+                    <option value="desc" selected="@(Model.SortDirection == "desc")">Descending</option>
+                    <option value="asc" selected="@(Model.SortDirection == "asc")">Ascending</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a href="@Url.Action("Urls")" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- URLs Table -->
+<div class="card">
+    <div class="card-body">
+        @if (Model.ShortUrls.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Short Code</th>
+                            <th>Original URL</th>
+                            <th>Usage Count</th>
+                            <th>Saved By Users</th>
+                            <th>Total Saves</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var shortUrlWithUsers in Model.ShortUrls)
+                        {
+                            <tr>
+                                <td>
+                                    <code class="text-primary">@shortUrlWithUsers.ShortUrl.Code</code>
+                                    <br>
+                                    <small class="text-muted">
+                                        <a href="/@shortUrlWithUsers.ShortUrl.Code" target="_blank" class="text-decoration-none">
+                                            @Context.Request.Host/@shortUrlWithUsers.ShortUrl.Code
+                                            <i class="fas fa-external-link-alt fa-sm"></i>
+                                        </a>
+                                    </small>
+                                </td>
+                                <td>
+                                    <a href="@shortUrlWithUsers.ShortUrl.OriginalUrl" target="_blank" class="text-decoration-none" title="@shortUrlWithUsers.ShortUrl.OriginalUrl">
+                                        @(shortUrlWithUsers.ShortUrl.OriginalUrl.Length > 50 ? shortUrlWithUsers.ShortUrl.OriginalUrl.Substring(0, 50) + "..." : shortUrlWithUsers.ShortUrl.OriginalUrl)
+                                        <i class="fas fa-external-link-alt fa-sm"></i>
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@shortUrlWithUsers.ShortUrl.UsageCount</span>
+                                </td>
+                                <td>
+                                    @if (shortUrlWithUsers.SavedByUsers.Any())
+                                    {
+                                        @foreach (var user in shortUrlWithUsers.SavedByUsers.Take(3))
+                                        {
+                                            <span class="badge bg-secondary me-1">@user.DisplayName</span>
+                                        }
+                                        @if (shortUrlWithUsers.SavedByUsers.Count > 3)
+                                        {
+                                            <span class="text-muted">+@(shortUrlWithUsers.SavedByUsers.Count - 3) more</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">None</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">@shortUrlWithUsers.TotalSaves</span>
+                                </td>
+                                <td>
+                                    @if (shortUrlWithUsers.ShortUrl.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        @if (shortUrlWithUsers.ShortUrl.IsActive)
+                                        {
+                                            <button type="button" class="btn btn-outline-warning" onclick="toggleUrlStatus('@shortUrlWithUsers.ShortUrl.Id', false)" title="Deactivate">
+                                                <i class="fas fa-pause"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-outline-success" onclick="toggleUrlStatus('@shortUrlWithUsers.ShortUrl.Id', true)" title="Activate">
+                                                <i class="fas fa-play"></i>
+                                            </button>
+                                        }
+                                        <button type="button" class="btn btn-outline-danger" onclick="confirmDelete('@shortUrlWithUsers.ShortUrl.Id')" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="URL pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Urls", new { 
+                                page = Model.CurrentPage - 1, 
+                                searchTerm = Model.SearchTerm, 
+                                sortBy = Model.SortBy, 
+                                sortDirection = Model.SortDirection 
+                            })">Previous</a>
+                        </li>
+
+                        @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                        {
+                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Urls", new { 
+                                    page = i, 
+                                    searchTerm = Model.SearchTerm, 
+                                    sortBy = Model.SortBy, 
+                                    sortDirection = Model.SortDirection 
+                                })">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Urls", new { 
+                                page = Model.CurrentPage + 1, 
+                                searchTerm = Model.SearchTerm, 
+                                sortBy = Model.SortBy, 
+                                sortDirection = Model.SortDirection 
+                            })">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-link fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No URLs found</h5>
+                <p class="text-muted">@(string.IsNullOrEmpty(Model.SearchTerm) ? "No URLs have been created yet." : "No URLs match your search criteria.")</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleUrlStatus(urlId, activate) {
+            const action = activate ? 'activate' : 'deactivate';
+            const message = activate ? 'activate' : 'deactivate';
+            
+            if (confirm(`Are you sure you want to ${message} this URL?`)) {
+                const formData = new FormData();
+                formData.append('id', urlId);
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '');
+
+                fetch(`@Url.Action("ToggleUrlStatus")`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.message || 'Failed to update URL status'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while updating the URL status.');
+                });
+            }
+        }
+
+        function confirmDelete(urlId) {
+            if (confirm('Are you sure you want to delete this URL? This action cannot be undone.')) {
+                const formData = new FormData();
+                formData.append('id', urlId);
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '');
+
+                fetch(`@Url.Action("DeleteUrl")`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.message || 'Failed to delete URL'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while deleting the URL.');
+                });
+            }
+        }
+    </script>
+}

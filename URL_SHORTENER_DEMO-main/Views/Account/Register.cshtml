@@ -1,0 +1,196 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-success text-white text-center py-4">
+                <h2 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </h2>
+                <p class="mb-0 mt-2">Join us today! Create your free account to start shortening URLs.</p>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">
+                            <i class="fas fa-envelope me-1"></i>@Html.DisplayNameFor(model => model.Email)
+                        </label>
+                        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email address" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>We'll send you a verification email to activate your account.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DisplayName" class="form-label">
+                            <i class="fas fa-user me-1"></i>@Html.DisplayNameFor(model => model.DisplayName)
+                        </label>
+                        <input asp-for="DisplayName" class="form-control form-control-lg" placeholder="Enter your display name (optional)" autocomplete="name" />
+                        <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>This name will be displayed in your account.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">
+                            <i class="fas fa-lock me-1"></i>@Html.DisplayNameFor(model => model.Password)
+                        </label>
+                        <div class="input-group">
+                            <input asp-for="Password" class="form-control form-control-lg" placeholder="Create a strong password" autocomplete="new-password" />
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                        
+                        <!-- Password Strength Indicator -->
+                        <div class="mt-2">
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar" role="progressbar" id="passwordStrength" style="width: 0%"></div>
+                            </div>
+                            <small id="passwordStrengthText" class="form-text text-muted">Password strength: <span id="strengthLevel">Weak</span></small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label">
+                            <i class="fas fa-lock me-1"></i>@Html.DisplayNameFor(model => model.ConfirmPassword)
+                        </label>
+                        <div class="input-group">
+                            <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="Confirm your password" autocomplete="new-password" />
+                            <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        <div id="passwordMatch" class="form-text"></div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+                        <label class="form-check-label" for="agreeTerms">
+                            I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                    </div>
+
+                    <div class="text-center my-3">
+                        <div class="row align-items-center">
+                            <div class="col"><hr></div>
+                            <div class="col-auto px-3">
+                                <small class="text-muted">OR</small>
+                            </div>
+                            <div class="col"><hr></div>
+                        </div>
+                    </div>
+
+                    <!-- Google OAuth Button -->
+                    <form asp-action="ExternalLogin" asp-controller="Account" method="post" class="d-grid">
+                        <input type="hidden" name="provider" value="Google" />
+                        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fab fa-google me-2"></i>Sign up with Google
+                        </button>
+                    </form>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3 bg-light">
+                <p class="mb-0">
+                    Already have an account? 
+                    <a asp-action="Login" class="text-decoration-none fw-bold">
+                        <i class="fas fa-sign-in-alt me-1"></i>Sign In
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle password visibility
+        function togglePasswordVisibility(inputId, buttonId) {
+            document.getElementById(buttonId).addEventListener('click', function () {
+                const password = document.getElementById(inputId);
+                const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+                password.setAttribute('type', type);
+                
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            });
+        }
+
+        togglePasswordVisibility('Password', 'togglePassword');
+        togglePasswordVisibility('ConfirmPassword', 'toggleConfirmPassword');
+
+        // Password strength checker
+        document.getElementById('Password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthBar = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('strengthLevel');
+            
+            let strength = 0;
+            let strengthLabel = 'Weak';
+            let strengthColor = 'bg-danger';
+            
+            // Check password criteria
+            if (password.length >= 8) strength += 25;
+            if (/[a-z]/.test(password)) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            
+            // Update strength indicator
+            if (strength >= 75) {
+                strengthLabel = 'Strong';
+                strengthColor = 'bg-success';
+            } else if (strength >= 50) {
+                strengthLabel = 'Medium';
+                strengthColor = 'bg-warning';
+            }
+            
+            strengthBar.style.width = strength + '%';
+            strengthBar.className = 'progress-bar ' + strengthColor;
+            strengthText.textContent = strengthLabel;
+        });
+
+        // Password match checker
+        function checkPasswordMatch() {
+            const password = document.getElementById('Password').value;
+            const confirmPassword = document.getElementById('ConfirmPassword').value;
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            if (confirmPassword.length > 0) {
+                if (password === confirmPassword) {
+                    matchDiv.innerHTML = '<i class="fas fa-check text-success me-1"></i><span class="text-success">Passwords match</span>';
+                } else {
+                    matchDiv.innerHTML = '<i class="fas fa-times text-danger me-1"></i><span class="text-danger">Passwords do not match</span>';
+                }
+            } else {
+                matchDiv.innerHTML = '';
+            }
+        }
+
+        document.getElementById('Password').addEventListener('input', checkPasswordMatch);
+        document.getElementById('ConfirmPassword').addEventListener('input', checkPasswordMatch);
+
+        // Add loading state to submit button
+        document.querySelector('form').addEventListener('submit', function() {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+            submitBtn.disabled = true;
+        });
+    </script>
+} 
